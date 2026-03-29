@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minii Hairt — Mongools Leren</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:    #00D4AA;
+    --coral:   #FF6B6B;
+    --yellow:  #FFD93D;
+    --purple:  #A855F7;
+    --blue:    #3B82F6;
+    --green:   #22C55E;
+    --orange:  #F97316;
+    --pink:    #EC4899;
+    --bg:      #0F0F1A;
+    --bg2:     #161625;
+    --card:    #1E1E32;
+    --border:  rgba(255,255,255,0.07);
+    --text:    #F1F5F9;
+    --muted:   #64748B;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== ANIMATED BACKGROUND ===== */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  .bg-blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(100px); opacity: 0.12;
+    animation: blobDrift 15s ease-in-out infinite;
+  }
+  .b1 { width:600px;height:600px;background:var(--teal);   top:-200px;left:-200px; animation-delay:0s; }
+  .b2 { width:500px;height:500px;background:var(--purple); bottom:-150px;right:-150px; animation-delay:-5s; }
+  .b3 { width:400px;height:400px;background:var(--coral);  top:40%;left:30%; animation-delay:-10s; }
+  @keyframes blobDrift {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%      { transform: translate(40px,-50px) scale(1.1); }
+    66%      { transform: translate(-30px,40px) scale(0.9); }
+  }
+
+  /* ===== PARTICLES ===== */
+  #particles { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .particle {
+    position: absolute; width: 3px; height: 3px;
+    border-radius: 50%; opacity: 0;
+    animation: particleFloat linear infinite;
+  }
+  @keyframes particleFloat {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem 1rem;
+    position: relative; z-index: 1;
+  }
+
+  .hero-emoji-row {
+    display: flex; gap: 1.5rem; font-size: 3rem;
+    margin-bottom: 2rem;
+  }
+  .hero-emoji-row span {
+    display: inline-block;
+    animation: heroEmoji 3s ease-in-out infinite;
+  }
+  .hero-emoji-row span:nth-child(1) { animation-delay: 0s; }
+  .hero-emoji-row span:nth-child(2) { animation-delay: 0.4s; }
+  .hero-emoji-row span:nth-child(3) { animation-delay: 0.8s; }
+  .hero-emoji-row span:nth-child(4) { animation-delay: 1.2s; }
+  .hero-emoji-row span:nth-child(5) { animation-delay: 1.6s; }
+  @keyframes heroEmoji {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    25%      { transform: translateY(-18px) rotate(-8deg); }
+    75%      { transform: translateY(-8px) rotate(8deg); }
+  }
+
+  .hero-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 1;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--yellow) 50%, var(--coral) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% 200%;
+    animation: gradShift 4s ease infinite;
+    margin-bottom: 0.4rem;
+  }
+  @keyframes gradShift {
+    0%,100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  .hero-mn { font-size:1.5rem; font-weight:900; color:var(--yellow); margin-bottom:0.5rem; letter-spacing:0.04em; }
+  .hero-desc { font-size:1.1rem; color:var(--muted); max-width:500px; margin:0 auto 2.5rem; line-height:1.7; }
+
+  .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+  .btn {
+    padding: 0.9rem 2rem;
+    border-radius: 50px; border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-fill {
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: white;
+    box-shadow: 0 4px 24px rgba(0,212,170,0.35);
+  }
+  .btn-fill:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 36px rgba(0,212,170,0.5); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 2px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-3px); }
+
+  .scroll-down {
+    position:absolute; bottom:2rem;
+    font-size:2rem; opacity:0.4;
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+  @keyframes scrollBounce {
+    0%,100% { transform:translateY(0); opacity:0.4; }
+    50%      { transform:translateY(10px); opacity:0.8; }
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,26,0.88);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.5rem;
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .nav-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, var(--teal), var(--yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-right: auto;
+  }
+  .nav-links { display:flex; gap:0.2rem; flex-wrap:wrap; }
+  .nav-links a {
+    padding: 0.35rem 0.85rem; border-radius: 50px;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.8rem; font-weight: 700;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background:rgba(0,212,170,0.12); color:var(--teal); }
+
+
+  .wrap { max-width:1100px; margin:0 auto; padding:5rem 1.5rem; position:relative; z-index:1; }
+  .wrap + .wrap { padding-top: 2rem; }
+
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.9rem; border-radius: 50px;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .badge-teal   { background:rgba(0,212,170,0.15); color:var(--teal); }
+  .badge-coral  { background:rgba(255,107,107,0.15); color:var(--coral); }
+  .badge-yellow { background:rgba(255,217,61,0.15); color:var(--yellow); }
+  .badge-purple { background:rgba(168,85,247,0.15); color:var(--purple); }
+  .badge-green  { background:rgba(34,197,94,0.15); color:var(--green); }
+  .badge-orange { background:rgba(249,115,22,0.15); color:var(--orange); }
+  .badge-pink   { background:rgba(236,72,153,0.15); color:var(--pink); }
+  .badge-blue   { background:rgba(59,130,246,0.15); color:var(--blue); }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    line-height: 1.1; margin-bottom: 0.5rem;
+  }
+  .section-sub { color:var(--muted); font-size:1rem; margin-bottom:2.5rem; max-width:560px; line-height:1.7; }
+
+
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.65s cubic-bezier(.16,1,.3,1), transform 0.65s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s, border-color 0.25s;
+  }
+  .card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+
+
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px,1fr));
+    gap: 0.7rem;
+  }
+  .alpha-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 1rem 0.5rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+    position: relative; overflow: hidden;
+    user-select: none;
+  }
+  .alpha-card::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 50%, rgba(0,212,170,0.18), transparent 70%);
+    opacity:0; transition:opacity 0.3s;
+  }
+  .alpha-card:hover { transform:translateY(-6px) scale(1.08); border-color:var(--teal); }
+  .alpha-card:hover::before { opacity:1; }
+  .alpha-card.done { border-color:var(--green); background:rgba(34,197,94,0.08); }
+  .alpha-card .ac-big { font-family:'Fredoka One',cursive; font-size:2.4rem; color:var(--teal); line-height:1.1; display:block; }
+  .alpha-card .ac-rom { font-size:0.72rem; color:var(--orange); font-weight:800; margin-top:0.2rem; }
+  .alpha-card .ac-eg  { font-size:0.62rem; color:var(--muted); margin-top:0.15rem; line-height:1.3; }
+
+
+  .pron-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1rem; }
+  .pron-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:18px; padding:1.4rem 1.2rem;
+    transition:all 0.25s ease;
+  }
+  .pron-card:hover { border-color:rgba(255,217,61,0.5); transform:translateY(-3px); }
+  .pron-letter { font-family:'Fredoka One',cursive; font-size:2.2rem; color:var(--yellow); }
+  .pron-rule { font-size:0.9rem; color:var(--text); margin-top:0.4rem; line-height:1.6; }
+  .pron-eg { font-size:0.8rem; color:var(--orange); font-style:italic; margin-top:0.4rem; font-weight:700; }
+
+
+  .tabs { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:2rem; }
+  .tab {
+    padding:0.45rem 1.1rem; border-radius:50px; cursor:pointer;
+    font-family:'Nunito',sans-serif; font-size:0.82rem; font-weight:800;
+    border: 1.5px solid var(--border); background:transparent; color:var(--muted);
+    transition:all 0.2s;
+  }
+  .tab:hover { border-color:var(--purple); color:var(--purple); }
+  .tab.active { background:var(--purple); border-color:var(--purple); color:white; }
+
+  .phrase-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; }
+  .phrase-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:20px; padding:1.4rem 1.2rem;
+    cursor:pointer; transition:all 0.3s cubic-bezier(.34,1.56,.64,1);
+    position:relative; overflow:hidden;
+  }
+  .phrase-card::after {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+    border-radius:4px 0 0 4px;
+    background:linear-gradient(to bottom, var(--teal), var(--purple));
+    opacity:0; transition:opacity 0.25s;
+  }
+  .phrase-card:hover { transform:translateY(-4px); border-color:rgba(0,212,170,0.3); }
+  .phrase-card:hover::after { opacity:1; }
+  .pc-mn  { font-size:1.4rem; font-weight:900; color:var(--teal); margin-bottom:0.25rem; }
+  .pc-rom { font-size:0.82rem; color:var(--orange); font-style:italic; font-weight:700; margin-bottom:0.5rem; }
+  .pc-nl  { font-size:0.92rem; color:var(--text); }
+  .speak {
+    position:absolute; top:1rem; right:1rem;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(0,212,170,0.12); border:1.5px solid rgba(0,212,170,0.25);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:1rem; transition:all 0.25s; color:var(--teal);
+  }
+  .speak:hover { background:var(--teal); color:var(--bg); transform:scale(1.2); }
+
+ 
+  .sw { display:inline-flex; align-items:center; gap:2px; vertical-align:middle; margin-left:5px; }
+  .sw-b {
+    width:3px; border-radius:2px; background:var(--green);
+    animation: swAnim 0.65s ease-in-out infinite;
+  }
+  .sw-b:nth-child(2){animation-delay:.1s} .sw-b:nth-child(3){animation-delay:.2s}
+  .sw-b:nth-child(4){animation-delay:.3s} .sw-b:nth-child(5){animation-delay:.2s}
+  @keyframes swAnim { 0%,100%{height:3px} 50%{height:18px} }
+
+
+  .fc-wrap { perspective:1400px; max-width:480px; margin:0 auto 1.5rem; }
+  .fc {
+    width:100%; aspect-ratio:3/2;
+    position:relative; cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform 0.65s cubic-bezier(.34,1.56,.64,1);
+  }
+  .fc.flip { transform:rotateY(180deg); }
+  .fc-f, .fc-b {
+    position:absolute; inset:0; border-radius:24px;
+    backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2rem; text-align:center;
+  }
+  .fc-f { background:linear-gradient(145deg, #1A2040, #0F1525); border:2px solid rgba(0,212,170,0.2); }
+  .fc-b { background:linear-gradient(145deg, #1A2A1A, #0F1A0F); border:2px solid rgba(34,197,94,0.25); transform:rotateY(180deg); }
+  .fc-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:0.8rem; font-weight:800; }
+  .fc-word { font-family:'Fredoka One',cursive; font-size:2.6rem; color:var(--teal); line-height:1.1; }
+  .fc-ans  { font-family:'Fredoka One',cursive; font-size:2.2rem; color:var(--green); }
+  .fc-rom  { font-size:0.9rem; color:var(--orange); font-weight:700; margin-top:0.4rem; }
+  .fc-hint { font-size:0.85rem; color:var(--muted); margin-top:0.5rem; }
+  .fc-controls { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; }
+  .fc-btn {
+    padding:0.65rem 1.6rem; border-radius:50px; border:none;
+    font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:800;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .fc-btn:hover { transform:scale(1.06); }
+  .fc-prev { background:rgba(255,255,255,0.07); color:var(--text); }
+  .fc-flip { background:linear-gradient(135deg,var(--yellow),var(--orange)); color:#111; }
+  .fc-next { background:linear-gradient(135deg,var(--teal),var(--blue)); color:white; }
+  .fc-counter { text-align:center; color:var(--muted); font-size:0.85rem; margin-top:1rem; font-weight:700; }
+  .fc-progress { height:4px; background:rgba(255,255,255,0.07); border-radius:2px; margin-top:0.6rem; max-width:480px; margin-left:auto; margin-right:auto; overflow:hidden; }
+  .fc-progress-fill { height:100%; background:linear-gradient(to right,var(--teal),var(--green)); border-radius:2px; transition:width 0.4s ease; }
+
+  
+  .quiz-box {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:28px; padding:2.5rem;
+    max-width:680px; margin:0 auto;
+  }
+  .quiz-stats { display:flex; gap:2rem; justify-content:center; margin-bottom:2rem; flex-wrap:wrap; }
+  .qs { text-align:center; }
+  .qs-n { font-family:'Fredoka One',cursive; font-size:2.2rem; }
+  .qs-l { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); font-weight:800; }
+  .q-progbar { height:6px; background:rgba(255,255,255,0.07); border-radius:3px; margin-bottom:2rem; overflow:hidden; }
+  .q-progfill { height:100%; border-radius:3px; background:linear-gradient(to right,var(--teal),var(--green)); transition:width 0.5s ease; }
+  .q-text { font-family:'Fredoka One',cursive; font-size:clamp(1.8rem,5vw,3rem); color:var(--yellow); text-align:center; margin-bottom:0.4rem; }
+  .q-hint { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:2rem; font-style:italic; }
+  .q-opts { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+  .q-opt {
+    padding:1rem 1.2rem; border:1.5px solid var(--border);
+    background:rgba(255,255,255,0.03);
+    color:var(--text); border-radius:16px;
+    font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; transition:all 0.2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .q-opt:hover:not(:disabled) { transform:scale(1.05); border-color:var(--purple); background:rgba(168,85,247,0.12); }
+  .q-opt.correct { background:rgba(34,197,94,0.2); border-color:var(--green); color:var(--green); animation:popIn 0.4s; }
+  .q-opt.wrong   { background:rgba(255,107,107,0.2); border-color:var(--coral); color:var(--coral); animation:shake 0.4s; }
+  @keyframes popIn { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  .q-feedback { text-align:center; margin-top:1.5rem; font-size:1.05rem; font-weight:800; min-height:1.5rem; }
+  .q-next-btn {
+    display:none; margin:1.5rem auto 0;
+    padding:0.8rem 2.5rem; background:linear-gradient(135deg,var(--teal),var(--blue));
+    color:white; border:none; border-radius:50px;
+    font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .q-next-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,170,0.4); }
+
+  
+  .num-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:0.9rem; }
+  .num-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:18px; padding:1.4rem 1rem; text-align:center;
+    cursor:pointer; transition:all 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .num-card:hover { transform:translateY(-8px) rotate(2deg); border-color:var(--orange); box-shadow:0 20px 40px rgba(0,0,0,0.4); }
+  .num-n  { font-family:'Fredoka One',cursive; font-size:3rem; display:block; }
+  .num-mn { font-size:1.05rem; font-weight:900; color:var(--text); margin:0.2rem 0; }
+  .num-nl { font-size:0.75rem; color:var(--muted); font-weight:700; }
+
+ 
+  .vocab-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:0.8rem; }
+  .vocab-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:16px; padding:1rem 1rem;
+    cursor:pointer; transition:all 0.25s cubic-bezier(.34,1.56,.64,1);
+    display:flex; align-items:center; gap:0.8rem;
+  }
+  .vocab-card:hover { transform:scale(1.05); border-color:rgba(0,212,170,0.4); }
+  .vocab-card .ve { font-size:2rem; flex-shrink:0; }
+  .vocab-mn  { font-weight:900; color:var(--teal); font-size:0.95rem; }
+  .vocab-rom { font-size:0.7rem; color:var(--orange); font-style:italic; font-weight:700; }
+  .vocab-nl  { font-size:0.78rem; color:var(--muted); }
+
+  
+  .video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.2rem; }
+  .video-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:22px; overflow:hidden; text-decoration:none; color:var(--text);
+    display:block; transition:all 0.3s ease;
+  }
+  .video-card:hover { transform:translateY(-7px); border-color:rgba(236,72,153,0.4); box-shadow:0 24px 60px rgba(0,0,0,0.5); }
+  .vid-thumb {
+    width:100%; aspect-ratio:16/9;
+    display:flex; align-items:center; justify-content:center;
+    font-size:4rem; position:relative; overflow:hidden;
+  }
+  .vid-play {
+    position:absolute; inset:0;
+    background:rgba(0,0,0,0.45);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity 0.3s;
+  }
+  .video-card:hover .vid-play { opacity:1; }
+  .play-circle {
+    width:60px; height:60px; border-radius:50%;
+    background:var(--pink);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; padding-left:5px;
+    box-shadow:0 4px 24px rgba(236,72,153,0.5);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 4px 24px rgba(236,72,153,0.5)} 50%{box-shadow:0 4px 40px rgba(236,72,153,0.9)} }
+  .vid-body { padding:1.2rem; }
+  .vid-tag   { font-size:0.67rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--pink); margin-bottom:0.3rem; }
+  .vid-title { font-size:0.97rem; font-weight:900; margin-bottom:0.4rem; color:var(--text); }
+  .vid-desc  { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+  .vid-cta   { display:inline-block; margin-top:0.8rem; padding:0.4rem 1rem; background:rgba(236,72,153,0.15); border-radius:50px; font-size:0.75rem; font-weight:800; color:var(--pink); }
+
+  
+  .tips-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.2rem; }
+  .tip-card {
+    background:var(--card); border:1.5px solid var(--border);
+    border-radius:22px; padding:1.8rem 1.5rem;
+    transition:all 0.3s ease; position:relative; overflow:hidden;
+  }
+  .tip-card:hover { transform:translateY(-4px); background:rgba(255,255,255,0.025); }
+  .tip-glow {
+    position:absolute; top:-40px; right:-40px;
+    width:120px; height:120px; border-radius:50%;
+    opacity:0.07; pointer-events:none;
+  }
+  .tip-icon { font-size:2.3rem; margin-bottom:0.8rem; display:block; }
+  .tip-card h3 { font-size:1rem; font-weight:900; margin-bottom:0.5rem; }
+  .tip-card p  { font-size:0.87rem; color:var(--muted); line-height:1.75; }
+
+  
+  #toast {
+    position:fixed; bottom:2rem; right:2rem; z-index:9999;
+    background:linear-gradient(135deg,var(--teal),var(--blue));
+    color:white; padding:0.8rem 1.6rem;
+    border-radius:50px; font-weight:800; font-size:0.9rem;
+    transform:translateY(80px); opacity:0;
+    transition:all 0.4s cubic-bezier(.34,1.56,.64,1);
+    pointer-events:none; max-width:320px;
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+
+  
+  .conf {
+    position:fixed; width:8px; height:8px; top:-10px;
+    z-index:9998; pointer-events:none; border-radius:2px;
+    animation:confFall linear forwards;
+  }
+  @keyframes confFall {
+    0%  { transform:translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform:translateY(105vh) rotate(720deg); opacity:0; }
+  }
+
+  
+  .section-divider {
+    width:60px; height:4px; border-radius:2px;
+    margin-bottom:1.5rem;
+    background:linear-gradient(to right, var(--teal), transparent);
+  }
+
+ 
+  footer {
+    text-align:center; padding:4rem 2rem;
+    border-top:1px solid var(--border);
+    position:relative; z-index:1;
+  }
+  .ft { font-family:'Fredoka One',cursive; font-size:2.8rem; background:linear-gradient(135deg,var(--teal),var(--yellow),var(--coral)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .heart { color:var(--coral); display:inline-block; animation:hb 1.5s ease-in-out infinite; }
+  @keyframes hb { 0%,100%{transform:scale(1)} 50%{transform:scale(1.45)} }
+
+ 
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card);
+    border: 1.5px solid rgba(0,212,170,0.3);
+    border-radius: 28px;
+    padding: 2rem;
+    max-width: 520px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+    transform: translateY(30px) scale(0.96);
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.07); border: none;
+    color: var(--text); font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,107,107,0.25); color: var(--coral); }
+
+  .modal-word {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem; color: var(--teal);
+    margin-bottom: 0.2rem; line-height: 1.1;
+  }
+  .modal-rom {
+    font-size: 0.9rem; color: var(--orange);
+    font-weight: 800; font-style: italic;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal-loading {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 1.5rem 0; color: var(--muted);
+  }
+  .spinner {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 3px solid rgba(0,212,170,0.2);
+    border-top-color: var(--teal);
+    animation: spin 0.8s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .modal-result { line-height: 1.7; }
+  .modal-result h4 {
+    font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.12em; font-weight: 800;
+    margin: 1.1rem 0 0.4rem;
+  }
+  .modal-result h4.h-teal   { color: var(--teal); }
+  .modal-result h4.h-yellow { color: var(--yellow); }
+  .modal-result h4.h-green  { color: var(--green); }
+  .modal-result h4.h-coral  { color: var(--coral); }
+  .modal-result p { font-size: 0.92rem; color: var(--text); }
+
+  .phoneme-row {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;
+  }
+  .phoneme-chip {
+    padding: 0.35rem 0.8rem; border-radius: 50px;
+    background: rgba(0,212,170,0.12);
+    border: 1px solid rgba(0,212,170,0.25);
+    font-size: 0.88rem; font-weight: 800;
+    color: var(--teal);
+  }
+  .phoneme-chip .ph-nl { color: var(--muted); font-weight: 600; font-size: 0.78rem; margin-left: 4px; }
+
+  .yt-link {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.7rem 1rem; border-radius: 12px;
+    background: rgba(236,72,153,0.1);
+    border: 1px solid rgba(236,72,153,0.25);
+    text-decoration: none; color: var(--text);
+    font-size: 0.85rem; font-weight: 700;
+    transition: all 0.2s; margin-top: 0.4rem;
+  }
+  .yt-link:hover { background: rgba(236,72,153,0.2); transform: translateX(4px); }
+  .yt-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  
+  .coach-btn {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.25rem 0.65rem; border-radius: 50px;
+    background: rgba(255,217,61,0.12);
+    border: 1px solid rgba(255,217,61,0.25);
+    color: var(--yellow); font-size: 0.72rem; font-weight: 800;
+    cursor: pointer; transition: all 0.2s; margin-top: 0.5rem;
+    font-family: 'Nunito', sans-serif;
+  }
+  .coach-btn:hover { background: rgba(255,217,61,0.22); transform: scale(1.05); }
+
+ 
+  .native-banner {
+    background: linear-gradient(135deg, rgba(0,212,170,0.1), rgba(168,85,247,0.1));
+    border: 1.5px solid rgba(0,212,170,0.2);
+    border-radius: 20px; padding: 1.4rem 1.6rem;
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  }
+  .native-banner .nb-icon { font-size: 2.5rem; flex-shrink: 0; }
+  .native-banner h4 { font-size: 1rem; font-weight: 900; color: var(--teal); margin-bottom: 0.2rem; }
+  .native-banner p  { font-size: 0.85rem; color: var(--muted); }
+  .native-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .native-link {
+    padding: 0.4rem 1rem; border-radius: 50px;
+    background: rgba(236,72,153,0.12);
+    border: 1px solid rgba(236,72,153,0.25);
+    color: var(--pink); font-size: 0.78rem; font-weight: 800;
+    text-decoration: none; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  .native-link:hover { background: rgba(236,72,153,0.25); transform: translateY(-2px); }
+
+ 
+  @media(max-width:580px){
+    .q-opts { grid-template-columns:1fr; }
+    .nav-links a { padding:0.25rem 0.6rem; font-size:0.72rem; }
+    .hero-emoji-row { font-size:2rem; gap:1rem; }
+  }
+</style>
+
+
+<div class="modal-overlay" id="coachOverlay" onclick="closeCoach(event)">
+  <div class="modal" id="coachModal">
+    <button class="modal-close" onclick="closeCoachBtn()">✕</button>
+    <div class="modal-word" id="coachWord"></div>
+    <div class="modal-rom"  id="coachRom"></div>
+    <div id="coachBody">
+      <div class="modal-loading">
+        <div class="spinner"></div>
+        <span>AI-uitspraakcoach bezig…</span>
+      </div>
+    </div>
+  </div>
+</div>
+</head>
+<body>
+
+
+<div class="bg-mesh">
+  <div class="bg-blob b1"></div>
+  <div class="bg-blob b2"></div>
+  <div class="bg-blob b3"></div>
+</div>
+<div id="particles"></div>
+<div id="toast"></div>
+
+
+<section id="hero">
+  <div class="hero-emoji-row">
+    <span>🇲🇳</span><span>🐎</span><span>🏔️</span><span>⭐</span><span>❤️</span>
+  </div>
+  <h1 class="hero-title">Minii Hair</h1>
+  <p class="hero-mn">Миний Хайрт — Mijn Lief 💙</p>
+  <p class="hero-desc">Leer Mongools stap voor stap. Van het alfabet tot liefdeszinnen, quiz, flashcards en meer — alles in het Nederlands!</p>
+  <div class="hero-cta">
+    <a href="#alfabet" class="btn btn-fill">🎓 Begin met leren</a>
+    <a href="#quiz"    class="btn btn-outline">🧠 Doe de quiz</a>
+  </div>
+  <div class="scroll-down">↓</div>
+</section>
+
+
+<nav>
+  <div class="nav-logo">Minii Hair 🇲🇳</div>
+  <div class="nav-links">
+    <a href="#alfabet">Alfabet</a>
+    <a href="#uitspraak">Uitspraak</a>
+    <a href="#zinnen">Zinnen</a>
+    <a href="#flashcards">Flashcards</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#getallen">Getallen</a>
+    <a href="#woorden">Woorden</a>
+    <a href="#videos">Video's</a>
+    <a href="#tips">Tips</a>
+  </div>
+</nav>
+
+
+<div class="wrap" id="alfabet">
+  <div class="section-badge badge-teal reveal">📖 Hoofdstuk 1</div>
+  <h2 class="section-title reveal">Het Mongoolse <span style="color:var(--teal)">Alfabet</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">35 letters in het Cyrillisch schrift. Klik op een letter om de klank te horen en te oefenen!</p>
+  <div class="alpha-grid reveal" id="alphaGrid"></div>
+</div>
+
+
+<div class="wrap" id="uitspraak">
+  <div class="section-badge badge-yellow reveal">🔊 Hoofdstuk 2</div>
+  <h2 class="section-title reveal">Uitspraak <span style="color:var(--yellow)">Gids</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">De letters die er anders uitzien of klinken dan je verwacht — hier leer je ze!</p>
+  <div class="pron-grid reveal" id="pronGrid"></div>
+</div>
+
+
+<div class="wrap" id="zinnen">
+  <div class="section-badge badge-purple reveal">💬 Hoofdstuk 3</div>
+  <h2 class="section-title reveal">Essentiële <span style="color:var(--purple)">Zinnen</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Klik op 🔊 om de uitspraak te horen. Klik op de kaart om hem te studeren!</p>
+  <div class="native-banner reveal">
+    <div class="nb-icon">🎙️</div>
+    <div style="flex:1">
+      <h4>Luister naar echte Mongoolse sprekers op YouTube</h4>
+      <p>Klik op een link om een native speaker te horen — de beste manier om het echte accent te leren!</p>
+      <div class="native-links">
+        <a class="native-link" href="https://www.youtube.com/results?search_query=mongolian+pronunciation+native+speaker" target="_blank" rel="noopener">▶ Uitspraak basics</a>
+        <a class="native-link" href="https://www.youtube.com/results?search_query=mongolian+daily+conversation+native" target="_blank" rel="noopener">▶ Dagelijkse zinnen</a>
+        <a class="native-link" href="https://www.youtube.com/results?search_query=learn+mongolian+with+native+teacher" target="_blank" rel="noopener">▶ Les met native teacher</a>
+        <a class="native-link" href="https://www.youtube.com/results?search_query=mongolian+listening+practice+beginner" target="_blank" rel="noopener">▶ Luisteroefeningen</a>
+      </div>
+    </div>
+  </div>
+  <div class="tabs reveal" id="tabRow"></div>
+  <div class="phrase-grid" id="phraseGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════ FLASHCARDS -->
+<div class="wrap" id="flashcards">
+  <div class="section-badge badge-green reveal">🃏 Hoofdstuk 4</div>
+  <h2 class="section-title reveal">Flashcards <span style="color:var(--green)">Oefenen</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Zie het Nederlandse woord — klik om de Mongoolse vertaling te onthullen!</p>
+  <div class="fc-wrap reveal">
+    <div class="fc" id="fc" onclick="fcFlip()">
+      <div class="fc-f">
+        <div class="fc-label">🇳🇱 Raad het Mongoolse woord</div>
+        <div class="fc-word" id="fcWord">—</div>
+        <div class="fc-hint">Klik om om te draaien</div>
+      </div>
+      <div class="fc-b">
+        <div class="fc-label">🇲🇳 Mongools</div>
+        <div class="fc-ans" id="fcAns">—</div>
+        <div class="fc-rom" id="fcRom">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-controls reveal">
+    <button class="fc-btn fc-prev" onclick="fcNav(-1)">← Vorige</button>
+    <button class="fc-btn fc-flip" onclick="fcFlip()">🔄 Omdraaien</button>
+    <button class="fc-btn fc-next" onclick="fcNav(1)">Volgende →</button>
+  </div>
+  <div class="fc-counter reveal" id="fcCounter">1 / 24</div>
+  <div class="fc-progress reveal"><div class="fc-progress-fill" id="fcProg" style="width:4%"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════ QUIZ -->
+<div class="wrap" id="quiz">
+  <div class="section-badge badge-coral reveal">🧠 Hoofdstuk 5</div>
+  <h2 class="section-title reveal">Test <span style="color:var(--coral)">Jezelf</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Raad de juiste vertaling! Bouw een streak op voor extra punten 🔥</p>
+  <div class="quiz-box reveal">
+    <div class="quiz-stats">
+      <div class="qs"><div class="qs-n" style="color:var(--green)" id="qGoed">0</div><div class="qs-l">Goed ✅</div></div>
+      <div class="qs"><div class="qs-n" style="color:var(--coral)" id="qFout">0</div><div class="qs-l">Fout ❌</div></div>
+      <div class="qs"><div class="qs-n" style="color:var(--yellow)" id="qStreak">0</div><div class="qs-l">Streak 🔥</div></div>
+    </div>
+    <div class="q-progbar"><div class="q-progfill" id="qProg" style="width:0%"></div></div>
+    <div class="q-text" id="qText">Laden…</div>
+    <div class="q-hint" id="qHint"></div>
+    <div class="q-opts" id="qOpts"></div>
+    <div class="q-feedback" id="qFeedback"></div>
+    <button class="q-next-btn" id="qNextBtn" onclick="qNext()">Volgende vraag →</button>
+  </div>
+</div>
+
+
+<div class="wrap" id="getallen">
+  <div class="section-badge badge-orange reveal">🔢 Hoofdstuk 6</div>
+  <h2 class="section-title reveal">Mongoolse <span style="color:var(--orange)">Getallen</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Klik op een getal om het te horen!</p>
+  <div class="num-grid reveal" id="numGrid"></div>
+</div>
+
+
+<div class="wrap" id="woorden">
+  <div class="section-badge badge-teal reveal">📚 Hoofdstuk 7</div>
+  <h2 class="section-title reveal">Dagelijkse <span style="color:var(--teal)">Woordenschat</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Klik op een woord om de uitspraak te horen. Oefen dit dagelijks!</p>
+  <div class="vocab-grid reveal" id="vocabGrid"></div>
+</div>
+
+
+<div class="wrap" id="videos">
+  <div class="section-badge badge-pink reveal">▶️ Hoofdstuk 8</div>
+  <h2 class="section-title reveal">Leer via <span style="color:var(--pink)">Video's</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Klik op een kaart om direct naar YouTube te gaan en te zoeken. Gratis, altijd beschikbaar!</p>
+  <div class="video-grid reveal" id="videoGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════ TIPS -->
+<div class="wrap" id="tips">
+  <div class="section-badge badge-blue reveal">💡 Bonus Tips</div>
+  <h2 class="section-title reveal">Zo leer je <span style="color:var(--blue)">Snel</span></h2>
+  <div class="section-divider reveal"></div>
+  <p class="section-sub reveal">Bewezen methodes om Mongools zo snel mogelijk te leren!</p>
+  <div class="tips-grid reveal" id="tipsGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════════════ FOOTER -->
+<footer>
+  <div class="ft">Минии Хайрт ❤️</div>
+  <p style="font-size:1.2rem;color:var(--teal);margin-top:0.6rem;font-weight:900">Баяртай! — Tot ziens!</p>
+  <p style="margin-top:1rem;color:var(--muted)">Gemaakt met <span class="heart">❤️</span> voor iemand heel bijzonder</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem;color:var(--muted)">🐎 Би чамд хайртай — Ik hou van jou 🏔️</p>
+</footer>
+
+<script>
+/* ════════════════════════════ DATA ════════════════════════════ */
+
+const alphabet = [
+  {c:'А',r:'a',eg:'als "aa"',icon:'😮'},    {c:'Б',r:'b',eg:'als "b"',icon:'🐝'},
+  {c:'В',r:'v',eg:'als "v"',icon:'🌊'},     {c:'Г',r:'g',eg:'als "g"',icon:'🎸'},
+  {c:'Д',r:'d',eg:'als "d"',icon:'🦆'},     {c:'Е',r:'ye',eg:'"je"',icon:'🌿'},
+  {c:'Ё',r:'yo',eg:'"jo"',icon:'🎵'},       {c:'Ж',r:'zh',eg:'Frans "j"',icon:'✨'},
+  {c:'З',r:'z',eg:'als "z"',icon:'⚡'},     {c:'И',r:'i',eg:'als "ie"',icon:'🍦'},
+  {c:'Й',r:'y',eg:'korte "j"',icon:'🌞'},   {c:'К',r:'k',eg:'als "k"',icon:'🔑'},
+  {c:'Л',r:'l',eg:'als "l"',icon:'🍋'},     {c:'М',r:'m',eg:'als "m"',icon:'🌙'},
+  {c:'Н',r:'n',eg:'als "n"',icon:'🌈'},     {c:'О',r:'o',eg:'als "o"',icon:'🫧'},
+  {c:'Ө',r:'ö',eg:'"eu" NL',icon:'💫'},    {c:'П',r:'p',eg:'als "p"',icon:'🦋'},
+  {c:'Р',r:'r',eg:'gerolde r',icon:'🌹'},   {c:'С',r:'s',eg:'als "s"',icon:'⭐'},
+  {c:'Т',r:'t',eg:'als "t"',icon:'🌴'},     {c:'У',r:'u',eg:'als "oe"',icon:'🦉'},
+  {c:'Ү',r:'ü',eg:'"u" NL',icon:'🦄'},     {c:'Ф',r:'f',eg:'als "f"',icon:'🌸'},
+  {c:'Х',r:'kh',eg:'"ch" ach',icon:'🏔️'},  {c:'Ц',r:'ts',eg:'"ts"',icon:'🎯'},
+  {c:'Ч',r:'ch',eg:'"tj"',icon:'🎪'},       {c:'Ш',r:'sh',eg:'"sj"',icon:'🌊'},
+  {c:'Щ',r:'shch',eg:'"sjtsj"',icon:'🎭'}, {c:'Ъ',r:'—',eg:'hard teken',icon:'🗿'},
+  {c:'Ы',r:'y',eg:'diep "ie"',icon:'🌑'},   {c:'Ь',r:'—',eg:'zacht teken',icon:'🍃'},
+  {c:'Э',r:'e',eg:'als "e"',icon:'🌺'},     {c:'Ю',r:'yu',eg:'"joe"',icon:'🎯'},
+  {c:'Я',r:'ya',eg:'"ja"',icon:'🌟'},
+];
+
+const pronRules = [
+  {l:'Х',rule:'Keel-ch — zoals in "ach" of "Bach". De meest gebruikte afwijkende klank!',eg:'Хот (khoT) = stad, Хайр (khair) = liefde'},
+  {l:'Ж',rule:'Als de Franse "j" in "jour". In Engels schrijven ze "zh".',eg:'Жил (zhil) = jaar, Жаргал = geluk'},
+  {l:'Ө',rule:'Als de NL "eu" in "neus". Mond wijd open, lippen rond.',eg:'Өдөр (ödör) = dag, Өг (ög) = geef'},
+  {l:'Ү',rule:'Als de NL "u" in "uur". Lippen tuitend, tong omhoog.',eg:'Үнэн (ünen) = waarheid, Үгүй = nee'},
+  {l:'Ц',rule:'Harde "ts" — zoals in het woord "tsaar" of "pizza".',eg:'Цас (tsas) = sneeuw, Цай (tsai) = thee'},
+  {l:'Ш',rule:'Zachte "sj" — zoals in het NL woord "sjaal".',eg:'Шар (shar) = geel, Шинэ = nieuw'},
+  {l:'Ч',rule:'Als "tj" of "ch" — zoals in "tjilpen" of "check".',eg:'Чулуу (chuluU) = steen'},
+  {l:'Р',rule:'Altijd gerolde R! De tong trilt licht, nooit de keel.',eg:'Рашаан (rashaaN) = bron, Нар = zon'},
+  {l:'Й',rule:'Korte j-klank, nooit als volledige klinker uitspreken.',eg:'Хайр (khair) = liefde — de й is kort'},
+  {l:'Э',rule:'Open "e" — zoals in het NL "bed" of "net".',eg:'Эх (ekh) = moeder, Эрүүл = gezond'},
+  {l:'Ы',rule:'Diep achterste "ie" — mond bijna dicht, klinker ver achteraan.',eg:'Ус (us) = water — de y-klank voel je diep'},
+  {l:'Г',rule:'Voor E en I zachter (bijna kh). Elders gewone harde G.',eg:'Гал (gal) = vuur, Гэр (ger) = thuis'},
+];
+
+const phraseData = {
+  'Begroeten 👋':[
+    {mn:'Сайн байна уу?',rom:'Sain baina uu?',nl:'Hoe gaat het? (formeel)'},
+    {mn:'Сайн уу',rom:'Sain uu',nl:'Hallo! (informeel)'},
+    {mn:'Өглөөний мэнд',rom:'Öglöönii mend',nl:'Goedemorgen'},
+    {mn:'Оройн мэнд',rom:'Oroin mend',nl:'Goedenavond'},
+    {mn:'Баяртай',rom:'Bayartai',nl:'Tot ziens / Doei!'},
+    {mn:'Уулзацгаая',rom:'Uulzatsagaaya',nl:'Tot later!'},
+    {mn:'Та сайн байна уу?',rom:'Ta sain baina uu?',nl:'Bent u goed? (heel formeel)'},
+  ],
+  'Liefde 💕':[
+    {mn:'Би чамд хайртай',rom:'Bi chamd khairtai',nl:'Ik hou van jou ❤️'},
+    {mn:'Чи үзэсгэлэнтэй',rom:'Chi üzesglelentei',nl:'Jij bent heel mooi'},
+    {mn:'Минии хайрт',rom:'Minii hairt',nl:'Mijn lief / schat'},
+    {mn:'Чамайг санаж байна',rom:'Chamaig sanaj baina',nl:'Ik mis je'},
+    {mn:'Чи миний бүх юм',rom:'Chi minii bükhh yum',nl:'Jij bent mijn alles'},
+    {mn:'Хамт байхыг хүсч байна',rom:'Khamtai baikhyg khüsch baina',nl:'Ik wil bij je zijn'},
+    {mn:'Чиний инээмсэглэл гоё',rom:'Chinii ineemseglel goyo',nl:'Je glimlach is prachtig'},
+  ],
+  'Praktisch 🗣️':[
+    {mn:'Нэрэнэ тань хэн бэ?',rom:'Neren tani khen be?',nl:'Hoe heet u? (formeel)'},
+    {mn:'Миний нэр ... байна',rom:'Minii ner ... baina',nl:'Mijn naam is ...'},
+    {mn:'Уучлаарай',rom:'Uuchlarai',nl:'Sorry / Excuseer mij'},
+    {mn:'Тийм',rom:'Tiim',nl:'Ja'},
+    {mn:'Үгүй',rom:'Ügüi',nl:'Nee'},
+    {mn:'Би ойлгохгүй байна',rom:'Bi oilgokhgüi baina',nl:'Ik begrijp het niet'},
+    {mn:'Дахин хэлнэ үү?',rom:'Dakhin khelne üü?',nl:'Kunt u dat herhalen?'},
+    {mn:'Баярлалаа',rom:'Bayarlalaa',nl:'Dankjewel'},
+  ],
+  'Eten & Drinken 🍜':[
+    {mn:'Цай уух уу?',rom:'Tsai uukh uu?',nl:'Wil je thee drinken?'},
+    {mn:'Амттай!',rom:'Amttai!',nl:'Lekker! Heerlijk!'},
+    {mn:'Өлсч байна',rom:'Ölsch baina',nl:'Ik heb honger'},
+    {mn:'Цадлаа',rom:'Tsadlaa',nl:'Ik ben vol / verzadigd'},
+    {mn:'Хоол идэх үү?',rom:'Khool idekh üü?',nl:'Wil je eten?'},
+    {mn:'Айраг',rom:'Airag',nl:'Paardensmelkdrank (nationaal)'},
+  ],
+  'Mongolië 🏔️':[
+    {mn:'Монгол улс',rom:'Mongol uls',nl:'Mongolië (het land)'},
+    {mn:'Улаанбаатар',rom:'Ulaanbaatar',nl:'Ulaanbaatar — de hoofdstad'},
+    {mn:'Говь цөл',rom:'Gov tsöl',nl:'Gobi woestijn'},
+    {mn:'Морь унах',rom:'Mor unakh',nl:'Paardrijden'},
+    {mn:'Гэр',rom:'Ger',nl:'Yurt — de nomadentent'},
+    {mn:'Тэнгэр',rom:'Tenger',nl:'Hemel / eeuwige blauwe lucht'},
+  ],
+};
+
+const flashcards = [
+  {nl:'Hallo',        mn:'Сайн уу',              rom:'Sain uu'},
+  {nl:'Dankjewel',    mn:'Баярлалаа',             rom:'Bayarlalaa'},
+  {nl:'Ja',           mn:'Тийм',                  rom:'Tiim'},
+  {nl:'Nee',          mn:'Үгүй',                  rom:'Ügüi'},
+  {nl:'Ik hou van jou',mn:'Би чамд хайртай',      rom:'Bi chamd khairtai'},
+  {nl:'Mooi',         mn:'Гоё',                   rom:'Goyo'},
+  {nl:'Goed',         mn:'Сайн',                  rom:'Sain'},
+  {nl:'Liefde',       mn:'Хайр',                  rom:'Khair'},
+  {nl:'Paard',        mn:'Морь',                  rom:'Mor'},
+  {nl:'Zon',          mn:'Нар',                   rom:'Nar'},
+  {nl:'Maan',         mn:'Сар',                   rom:'Sar'},
+  {nl:'Water',        mn:'Ус',                    rom:'Us'},
+  {nl:'Vuur',         mn:'Гал',                   rom:'Gal'},
+  {nl:'Sneeuw',       mn:'Цас',                   rom:'Tsas'},
+  {nl:'Dag',          mn:'Өдөр',                  rom:'Ödör'},
+  {nl:'Huis / Thuis', mn:'Гэр',                   rom:'Ger'},
+  {nl:'Berg',         mn:'Уул',                   rom:'Uul'},
+  {nl:'Hemel',        mn:'Тэнгэр',                rom:'Tenger'},
+  {nl:'Glimlach',     mn:'Инээмсэглэл',           rom:'Ineemseglel'},
+  {nl:'Familie',      mn:'Гэр бүл',               rom:'Ger bül'},
+  {nl:'Vrienden',     mn:'Найзууд',               rom:'Naizuud'},
+  {nl:'Muziek',       mn:'Хөгжим',               rom:'Khögzhim'},
+  {nl:'Thee',         mn:'Цай',                   rom:'Tsai'},
+  {nl:'Bloem',        mn:'Цэцэг',                 rom:'Tsetseg'},
+];
+
+const numbers = [
+  {n:0,  mn:'тэг',    nl:'nul',      col:'var(--muted)'},
+  {n:1,  mn:'нэг',    nl:'één',      col:'var(--teal)'},
+  {n:2,  mn:'хоёр',   nl:'twee',     col:'var(--green)'},
+  {n:3,  mn:'гурав',  nl:'drie',     col:'var(--yellow)'},
+  {n:4,  mn:'дөрөв',  nl:'vier',     col:'var(--orange)'},
+  {n:5,  mn:'тав',    nl:'vijf',     col:'var(--coral)'},
+  {n:6,  mn:'зургаа', nl:'zes',      col:'var(--purple)'},
+  {n:7,  mn:'долоо',  nl:'zeven',    col:'var(--blue)'},
+  {n:8,  mn:'найм',   nl:'acht',     col:'var(--pink)'},
+  {n:9,  mn:'ес',     nl:'negen',    col:'var(--teal)'},
+  {n:10, mn:'арав',   nl:'tien',     col:'var(--green)'},
+  {n:20, mn:'хорь',   nl:'twintig',  col:'var(--yellow)'},
+  {n:50, mn:'тавь',   nl:'vijftig',  col:'var(--orange)'},
+  {n:100,mn:'зуун',   nl:'honderd',  col:'var(--coral)'},
+  {n:1000,mn:'мянга', nl:'duizend',  col:'var(--purple)'},
+];
+
+const vocab = [
+  {e:'🐴',mn:'Морь',   rom:'Mor',         nl:'Paard'},
+  {e:'🏔️',mn:'Уул',    rom:'Uul',         nl:'Berg'},
+  {e:'☀️',mn:'Нар',    rom:'Nar',         nl:'Zon'},
+  {e:'🌙',mn:'Сар',    rom:'Sar',         nl:'Maan'},
+  {e:'⭐',mn:'Од',     rom:'Od',          nl:'Ster'},
+  {e:'🔥',mn:'Гал',    rom:'Gal',         nl:'Vuur'},
+  {e:'💧',mn:'Ус',     rom:'Us',          nl:'Water'},
+  {e:'🌳',mn:'Мод',    rom:'Mod',         nl:'Boom'},
+  {e:'🏠',mn:'Гэр',    rom:'Ger',         nl:'Yurt/Thuis'},
+  {e:'🐑',mn:'Хонь',   rom:'Khon',        nl:'Schaap'},
+  {e:'🐄',mn:'Үхэр',   rom:'Ükhher',      nl:'Koe'},
+  {e:'🦅',mn:'Бүргэд', rom:'Bürghed',     nl:'Adelaar'},
+  {e:'❤️',mn:'Хайр',   rom:'Khair',       nl:'Liefde'},
+  {e:'😊',mn:'Инээмсэглэл',rom:'Ineemseg',nl:'Glimlach'},
+  {e:'👨‍👩‍👧',mn:'Гэр бүл',rom:'Ger bül',  nl:'Familie'},
+  {e:'🎵',mn:'Хөгжим', rom:'Khögzhim',    nl:'Muziek'},
+  {e:'📚',mn:'Ном',    rom:'Nom',         nl:'Boek'},
+  {e:'🍵',mn:'Цай',    rom:'Tsai',        nl:'Thee'},
+  {e:'🌸',mn:'Цэцэг',  rom:'Tsetseg',     nl:'Bloem'},
+  {e:'☁️',mn:'Үүл',    rom:'Üül',         nl:'Wolk'},
+  {e:'❄️',mn:'Цас',    rom:'Tsas',        nl:'Sneeuw'},
+  {e:'🌾',mn:'Тал',    rom:'Tal',         nl:'Steppe/vlakte'},
+  {e:'🏕️',mn:'Гэр',    rom:'Ger',         nl:'Ger-tent'},
+  {e:'🌅',mn:'Нарны мандалт',rom:'Narnii mandalT',nl:'Zonsopgang'},
+];
+
+const videoLinks = [
+  {
+    bg:'linear-gradient(145deg,#0D1F3C,#1A3A6B)',
+    emoji:'📖', tag:'Alfabet & Basis',
+    title:'Mongools Alfabet voor Beginners',
+    desc:'Leer alle 35 Cyrillische letters. Perfect als allereerste stap!',
+    url:'https://www.youtube.com/results?search_query=mongolian+language+alphabet+beginners+lesson',
+    cta:'Zoek op YouTube →'
+  },
+  {
+    bg:'linear-gradient(145deg,#2E0D3C,#5A1A8B)',
+    emoji:'🗣️', tag:'Spreken & Zinnen',
+    title:'Basis Mongoolse Zinnen Spreken',
+    desc:'De meest gebruikte zinnen voor echte gesprekken — met uitspraak.',
+    url:'https://www.youtube.com/results?search_query=mongolian+basic+phrases+conversation+beginners',
+    cta:'Zoek op YouTube →'
+  },
+  {
+    bg:'linear-gradient(145deg,#0D2E1A,#1A6B3A)',
+    emoji:'🎵', tag:'Liedjes & Luisteren',
+    title:'Mongoolse Liedjes Leren',
+    desc:'Leer via muziek! De leukste methode om woorden te onthouden.',
+    url:'https://www.youtube.com/results?search_query=mongolian+children+songs+learn+language',
+    cta:'Zoek op YouTube →'
+  },
+  {
+    bg:'linear-gradient(145deg,#2E1A0D,#8B4A1A)',
+    emoji:'🏕️', tag:'Cultuur & Context',
+    title:'Mongolië: Cultuur & Nomadenleven',
+    desc:'Begrijp de cultuur achter de taal. Essentieel voor echte kennis!',
+    url:'https://www.youtube.com/results?search_query=mongolian+nomad+culture+documentary+language',
+    cta:'Zoek op YouTube →'
+  },
+  {
+    bg:'linear-gradient(145deg,#2E0D1A,#8B1A4A)',
+    emoji:'🔢', tag:'Getallen 1-100',
+    title:'Mongoolse Getallen Leren',
+    desc:'Tel tot 100 in het Mongools. Handig op de markt, voor leeftijden en datums.',
+    url:'https://www.youtube.com/results?search_query=mongolian+numbers+1+to+100+lesson',
+    cta:'Zoek op YouTube →'
+  },
+  {
+    bg:'linear-gradient(145deg,#0D1A2E,#1A4A8B)',
+    emoji:'💬', tag:'Conversatie Oefenen',
+    title:'Mongoolse Conversatie — Beginners',
+    desc:'Echte gesprekken naluisteren. Zo went je oor aan de taal!',
+    url:'https://www.youtube.com/results?search_query=mongolian+conversation+practice+beginner+native',
+    cta:'Zoek op YouTube →'
+  },
+];
+
+const quizData = [
+  {q:'Сайн байна уу?',  hint:'Begroeting (formeel)',          opts:['Hoe gaat het?','Tot ziens','Ik hou van jou','Goedemorgen'],      a:0},
+  {q:'Би чамд хайртай', hint:'Liefdeszin ❤️',                opts:['Ik mis je','Jij bent mooi','Ik hou van jou','Hoe heet je?'],      a:2},
+  {q:'Баяртай',         hint:'Afscheid nemen',                opts:['Hallo','Tot ziens','Ja','Nee'],                                   a:1},
+  {q:'Тийм',            hint:'Simpel antwoord',               opts:['Nee','Misschien','Ja','Sorry'],                                   a:2},
+  {q:'Нэг',             hint:'Getal',                         opts:['Twee','Nul','Drie','Één'],                                        a:3},
+  {q:'Цай уух уу?',     hint:'Een uitnodiging ☕',            opts:['Wil je slapen?','Wil je thee?','Ben je moe?','Goedenacht'],       a:1},
+  {q:'Хоёр',            hint:'Getal',                         opts:['Drie','Twee','Vier','Vijf'],                                      a:1},
+  {q:'Өглөөний мэнд',   hint:'Tijdstip van de dag',           opts:['Goedenavond','Goedemiddag','Goedemorgen','Slaap lekker'],         a:2},
+  {q:'Монгол улс',      hint:'Naam van een land',             opts:['Mongolië','China','Rusland','Kazachstan'],                         a:0},
+  {q:'Минии хайрт',     hint:'Romantisch 💕',                 opts:['Mijn vriend','Mijn naam','Mijn lief/schat','Mijn moeder'],        a:2},
+  {q:'Үгүй',            hint:'Simpel antwoord',               opts:['Ja','Nee','Misschien','Nooit'],                                   a:1},
+  {q:'Гэр',             hint:'Type woning',                   opts:['Stad','Yurt/Ger tent','Berg','Rivier'],                           a:1},
+  {q:'Арав',            hint:'Getal',                         opts:['Vijf','Zeven','Tien','Twaalf'],                                   a:2},
+  {q:'Амттай!',         hint:'Reactie op lekker eten',        opts:['Ik heb honger','Lekker!','Ik ben vol','Ik wil eten'],             a:1},
+  {q:'Чи үзэсгэлэнтэй',hint:'Compliment geven 🌸',           opts:['Jij bent slim','Jij bent mooi','Jij bent lief','Jij bent groot'], a:1},
+  {q:'Морь',            hint:'Heilig dier in Mongolië 🐎',    opts:['Schaap','Adelaar','Paard','Koe'],                                 a:2},
+  {q:'Тэнгэр',          hint:'Natuur / de lucht boven je',    opts:['Aarde','Hemel','Zee','Berg'],                                    a:1},
+  {q:'Баярлалаа',       hint:'Beleefd reageren',              opts:['Hallo','Sorry','Dankjewel','Tot ziens'],                         a:2},
+  {q:'Нар',             hint:'Schijnt overdag 🌞',            opts:['Maan','Ster','Zon','Wolk'],                                      a:2},
+  {q:'Хайр',            hint:'Het mooiste woord ❤️',         opts:['Vriendschap','Muziek','Liefde','Familie'],                       a:2},
+];
+
+const tipsData = [
+  {icon:'🎧',col:'var(--teal)',   title:'Luister elke dag',        text:'Zet Mongoolse muziek of podcasts op de achtergrond. Je oor went aan de klanken — ook zonder actief te luisteren!'},
+  {icon:'📝',col:'var(--green)',  title:'Schrijf het alfabet',     text:'Schrijf de 35 letters elke ochtend één keer over. Na twee weken ken je het alfabet uit je hoofd — gegarandeerd.'},
+  {icon:'💬',col:'var(--yellow)', title:'Oefen met haar',          text:'Vraag je vriendin om woorden in te spreken en stuur jij terugberichten in het Mongools. Zo leer je echte uitspraak!'},
+  {icon:'🃏',col:'var(--orange)', title:'Flashcards elke dag',     text:'Gebruik de flashcards op deze pagina — slechts 5 minuten per dag is effectiever dan 1 uur per week.'},
+  {icon:'🎵',col:'var(--coral)',  title:'Leer via liedjes',        text:'Zoek "Mongolian children songs" op YouTube. Simpele teksten herhalen woorden perfect voor je geheugen.'},
+  {icon:'🐎',col:'var(--purple)', title:'Begrijp de cultuur',      text:'Paarden, de steppe, de Ger-tent — als je de cultuur begrijpt, begrijp je de taal. Kijk documentaires!'},
+  {icon:'📱',col:'var(--blue)',   title:'Gebruik Duolingo',        text:'Duolingo heeft Mongools! Stel een doel van 10 minuten per dag in en combineer het met deze website.'},
+  {icon:'❤️',col:'var(--pink)',   title:'Jouw motivatie',          text:'"Би чамд хайртай" zeggen in het Mongools — dat is je waarom. Plak deze zin op je spiegel en zeg hem elke dag!'},
+];
+
+/* ════════════════════════════ RENDER ════════════════════════════ */
+
+function buildAlphabet() {
+  const g = document.getElementById('alphaGrid');
+  alphabet.forEach((l,i) => {
+    const d = document.createElement('div');
+    d.className = 'alpha-card';
+    d.style.transitionDelay = (i*0.018)+'s';
+    d.innerHTML = `<span class="ac-big">${l.c}</span><div class="ac-rom">${l.r}</div><div class="ac-eg">${l.icon} ${l.eg}</div>`;
+    d.addEventListener('click', () => {
+      document.querySelectorAll('.alpha-card').forEach(x=>x.classList.remove('done'));
+      d.classList.add('done');
+      speak(l.c);
+      showToast(`${l.c} = "${l.r}" — ${l.eg}`);
+    });
+    g.appendChild(d);
+  });
+}
+
+function buildPron() {
+  const g = document.getElementById('pronGrid');
+  pronRules.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'pron-card';
+    d.innerHTML = `<div class="pron-letter">${p.l}</div><div class="pron-rule">${p.rule}</div><div class="pron-eg">📢 ${p.eg}</div>`;
+    g.appendChild(d);
+  });
+}
+
+let activePhraseCat = Object.keys(phraseData)[0];
+function buildTabs() {
+  const r = document.getElementById('tabRow');
+  Object.keys(phraseData).forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (cat===activePhraseCat?' active':'');
+    b.textContent = cat;
+    b.addEventListener('click', () => {
+      activePhraseCat = cat;
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      buildPhrases();
+    });
+    r.appendChild(b);
+  });
+}
+function buildPhrases() {
+  const g = document.getElementById('phraseGrid');
+  g.innerHTML = '';
+  (phraseData[activePhraseCat]||[]).forEach((p,i) => {
+    const d = document.createElement('div');
+    d.className = 'phrase-card';
+    d.style.animation = `none`;
+    d.innerHTML = `
+      <div class="pc-mn">${p.mn}</div>
+      <div class="pc-rom">${p.rom}</div>
+      <div class="pc-nl">🇳🇱 ${p.nl}</div>
+      <button class="speak" title="Hoor uitspraak" aria-label="Hoor uitspraak">🔊</button>`;
+    const sb = d.querySelector('.speak');
+    sb.addEventListener('click', ev => {
+      ev.stopPropagation();
+      speak(p.mn);
+      // sound wave
+      const old = d.querySelector('.sw'); if(old) old.remove();
+      const sw = document.createElement('span');
+      sw.className = 'sw';
+      for(let i=0;i<5;i++){const b=document.createElement('div');b.className='sw-b';sw.appendChild(b);}
+      d.querySelector('.pc-mn').appendChild(sw);
+      setTimeout(()=>sw.remove(),2000);
+    });
+    d.addEventListener('click', () => speak(p.mn));
+    g.appendChild(d);
+    // stagger
+    requestAnimationFrame(()=>{
+      d.style.opacity='0'; d.style.transform='translateY(16px)';
+      d.style.transition='opacity 0.4s ease, transform 0.4s ease';
+      d.style.transitionDelay=(i*0.06)+'s';
+      requestAnimationFrame(()=>{d.style.opacity='1'; d.style.transform='';});
+    });
+  });
+}
+
+/* ── Flashcards ── */
+let fcIdx=0, fcIsFlipped=false;
+function buildFC(){
+  const fc=flashcards[fcIdx];
+  const card=document.getElementById('fc');
+  card.classList.remove('flip'); fcIsFlipped=false;
+  document.getElementById('fcWord').textContent=fc.nl;
+  document.getElementById('fcAns').textContent=fc.mn;
+  document.getElementById('fcRom').textContent='📢 '+fc.rom;
+  document.getElementById('fcCounter').textContent=`Kaart ${fcIdx+1} van ${flashcards.length}`;
+  document.getElementById('fcProg').style.width=((fcIdx+1)/flashcards.length*100)+'%';
+}
+function fcFlip(){
+  fcIsFlipped=!fcIsFlipped;
+  document.getElementById('fc').classList.toggle('flip',fcIsFlipped);
+  if(fcIsFlipped) speak(flashcards[fcIdx].mn);
+}
+function fcNav(dir){
+  fcIdx=(fcIdx+dir+flashcards.length)%flashcards.length;
+  buildFC();
+}
+
+/* ── Numbers ── */
+function buildNumbers(){
+  const g=document.getElementById('numGrid');
+  numbers.forEach(n=>{
+    const d=document.createElement('div');
+    d.className='num-card';
+    d.innerHTML=`<span class="num-n" style="color:${n.col}">${n.n}</span><div class="num-mn">${n.mn}</div><div class="num-nl">${n.nl}</div>`;
+    d.addEventListener('click',()=>{
+      speak(n.mn);
+      showToast(`${n.n} = ${n.mn} (${n.nl})`);
+      d.style.transform='translateY(-12px) rotate(3deg) scale(1.12)';
+      setTimeout(()=>d.style.transform='',350);
+    });
+    g.appendChild(d);
+  });
+}
+
+/* ── Vocab ── */
+function buildVocab(){
+  const g=document.getElementById('vocabGrid');
+  vocab.forEach(v=>{
+    const d=document.createElement('div');
+    d.className='vocab-card';
+    d.innerHTML=`<span class="ve">${v.e}</span><div><div class="vocab-mn">${v.mn}</div><div class="vocab-rom">${v.rom}</div><div class="vocab-nl">${v.nl}</div></div>`;
+    d.addEventListener('click',()=>{ speak(v.mn); showToast(`${v.e} ${v.mn} = ${v.nl}`); });
+    g.appendChild(d);
+  });
+}
+
+/* ── Videos ── */
+function buildVideos(){
+  const g=document.getElementById('videoGrid');
+  videoLinks.forEach(v=>{
+    const a=document.createElement('a');
+    a.className='video-card';
+    a.href=v.url; a.target='_blank'; a.rel='noopener noreferrer';
+    a.innerHTML=`
+      <div class="vid-thumb" style="background:${v.bg}">
+        <span style="font-size:3.8rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.4))">${v.emoji}</span>
+        <div class="vid-play"><div class="play-circle">▶</div></div>
+      </div>
+      <div class="vid-body">
+        <div class="vid-tag">▶ ${v.tag}</div>
+        <div class="vid-title">${v.title}</div>
+        <div class="vid-desc">${v.desc}</div>
+        <span class="vid-cta">${v.cta}</span>
+      </div>`;
+    g.appendChild(a);
+  });
+}
+
+/* ── Tips ── */
+function buildTips(){
+  const g=document.getElementById('tipsGrid');
+  tipsData.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tip-card';
+    d.innerHTML=`
+      <div class="tip-glow" style="background:${t.col}"></div>
+      <span class="tip-icon">${t.icon}</span>
+      <h3 style="color:${t.col}">${t.title}</h3>
+      <p>${t.text}</p>`;
+    g.appendChild(d);
+  });
+}
+
+/* ════════════════════════════ QUIZ ════════════════════════════ */
+let qi=0, qGoed=0, qFout=0, qStreak=0;
+let qQ=[...quizData].sort(()=>Math.random()-0.5);
+
+function qLoad(){
+  if(qi>=qQ.length){
+    document.getElementById('qText').textContent='🎉 Klaar! Alle vragen beantwoord!';
+    document.getElementById('qHint').textContent=`Score: ${qGoed}/${qQ.length} — Fantastisch gedaan!`;
+    document.getElementById('qOpts').innerHTML=`<button onclick="qRestart()" style="grid-column:span 2;padding:1rem 2rem;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border:none;border-radius:16px;font-family:Nunito,sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''">🔄 Opnieuw spelen</button>`;
+    launchConfetti();
+    return;
+  }
+  const q=qQ[qi];
+  document.getElementById('qProg').style.width=(qi/qQ.length*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qHint').textContent='💡 '+q.hint;
+  document.getElementById('qFeedback').textContent='';
+  document.getElementById('qNextBtn').style.display='none';
+  speak(q.q);
+  const opts=document.getElementById('qOpts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='q-opt'; b.textContent=o;
+    b.addEventListener('click',()=>qCheck(i,q.a,b));
+    opts.appendChild(b);
+  });
+}
+
+function qCheck(chosen,correct,btn){
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);
+  const allBtns=document.querySelectorAll('.q-opt');
+  if(chosen===correct){
+    btn.classList.add('correct');
+    qGoed++; qStreak++;
+    const msgs=['✅ Goed gedaan!','🌟 Correct!','🎯 Raak!','👏 Geweldig!'];
+    let msg=msgs[Math.floor(Math.random()*msgs.length)];
+    if(qStreak>=5) msg='🔥🔥 '+qStreak+'x op rij! Ongelooflijk!';
+    else if(qStreak>=3) msg='🔥 '+qStreak+'x streak! Zo goed!';
+    document.getElementById('qFeedback').textContent=msg;
+    document.getElementById('qFeedback').style.color='var(--green)';
+    if(qStreak===3) showToast('🔥 Drie op rij! Je bent goed bezig!');
+    if(qStreak===5){ showToast('🏆 Vijf op rij! Mongools meester!'); launchConfetti(); }
+  } else {
+    btn.classList.add('wrong');
+    allBtns[correct].classList.add('correct');
+    qFout++; qStreak=0;
+    document.getElementById('qFeedback').textContent='❌ Niet correct — juiste antwoord: '+qQ[qi].opts[correct];
+    document.getElementById('qFeedback').style.color='var(--coral)';
+    document.getElementById('qStreak').textContent=0;
+  }
+  document.getElementById('qGoed').textContent=qGoed;
+  document.getElementById('qFout').textContent=qFout;
+  document.getElementById('qStreak').textContent=qStreak;
+  document.getElementById('qNextBtn').style.display='block';
+  qi++;
+}
+function qNext(){ qLoad(); }
+function qRestart(){
+  qi=0;qGoed=0;qFout=0;qStreak=0;
+  qQ=[...quizData].sort(()=>Math.random()-0.5);
+  ['qGoed','qFout','qStreak'].forEach(id=>document.getElementById(id).textContent=0);
+  qLoad();
+}
+
+/* ════════════════════════════ UTILS ════════════════════════════ */
+
+/* Speech — gebruik speechSynthesis */
+function speak(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const vs=window.speechSynthesis.getVoices();
+  const v=vs.find(v=>v.lang.startsWith('mn'))||vs.find(v=>v.lang.startsWith('ru'));
+  if(v) u.voice=v;
+  u.lang='mn-MN'; u.rate=0.78; u.pitch=1;
+  window.speechSynthesis.speak(u);
+}
+
+/* Toast */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* Confetti */
+function launchConfetti(){
+  const cols=['#00D4AA','#FF6B6B','#FFD93D','#A855F7','#3B82F6','#22C55E','#F97316','#EC4899'];
+  for(let i=0;i<80;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='conf';
+      const isCircle=Math.random()>0.5;
+      c.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.2+Math.random()*0.8}s;animation-delay:${Math.random()*0.4}s;border-radius:${isCircle?'50%':'2px'};width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),2500);
+    },i*12);
+  }
+}
+
+/* Particles */
+function buildParticles(){
+  const container=document.getElementById('particles');
+  const cols=['#00D4AA','#FF6B6B','#FFD93D','#A855F7','#3B82F6'];
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=2+Math.random()*3;
+    p.style.cssText=`
+      left:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      animation-duration:${8+Math.random()*14}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(p);
+  }
+}
+
+/* Scroll reveal */
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+
+/* ════════════════════════════ INIT ════════════════════════════ */
+buildParticles();
+buildAlphabet();
+buildPron();
+buildTabs();
+buildPhrases();
+buildFC();
+buildNumbers();
+buildVocab();
+buildVideos();
+buildTips();
+qLoad();
+
+/* Observe all .reveal elements (including dynamically added) */
+setTimeout(()=>{
+  document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+},150);
+
+/* Voices soms asynchroon beschikbaar */
+if(window.speechSynthesis){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener('voiceschanged',()=>{});
+}
+
+/* ════════════════════════════ AI UITSPRAAKCOACH ════════════════════════════ */
+
+function openCoach(word, rom, dutch) {
+  document.getElementById('coachWord').textContent = word;
+  document.getElementById('coachRom').textContent = rom ? ('📢 ' + rom) : '';
+  document.getElementById('coachBody').innerHTML = `
+    <div class="modal-loading">
+      <div class="spinner"></div>
+      <span>AI-uitspraakcoach bezig met analyseren…</span>
+    </div>`;
+  document.getElementById('coachOverlay').classList.add('open');
+
+  const dutchPart = dutch ? ` (Nederlandse betekenis: "${dutch}")` : '';
+  const prompt = `Je bent een Mongools uitspraakcoach voor een Nederlandstalige beginner.
+Het woord/de zin is: "${word}"${rom ? ` (romanisering: ${rom})` : ''}${dutchPart}.
+
+Geef een korte, heldere uitspraakuitleg in het NEDERLANDS met deze opbouw:
+1. **Klanken stap voor stap**: Splits het op in lettergrepen. Schrijf elke klank fonetisch op zoals een Nederlander het zou lezen. Gebruik bekende NL woorden als voorbeeld (bijv. "de 'х' klinkt als de 'ch' in 'ach'").
+2. **Moeilijke klanken**: Benoem max 2 lastige klanken en leg ze uit.
+3. **Ritme & nadruk**: Op welke lettergreep ligt de klemtoon?
+4. **Geheugensteuntje**: Eén grappig of handig trucje om het te onthouden.
+
+Wees bondig (max 180 woorden). Gebruik geen technisch fonetisch jargon (geen IPA). Schrijf alsof je een vriendelijke leraar bent.`;
+
+  fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    const text = (data.content || []).map(b => b.text || '').join('').trim();
+    renderCoachResult(text, word, rom);
+  })
+  .catch(() => {
+    document.getElementById('coachBody').innerHTML = `
+      <p style="color:var(--coral);font-size:0.9rem">❌ Kon de coach niet laden. Probeer opnieuw!</p>`;
+  });
+}
+
+function renderCoachResult(text, word, rom) {
+  // Parse markdown-achtige tekst naar HTML
+  const lines = text.split('\n').filter(l => l.trim());
+  let html = '<div class="modal-result">';
+
+  const colorMap = {
+    '1.': 'h-teal', '2.': 'h-yellow', '3.': 'h-green', '4.': 'h-coral',
+    'Klanken': 'h-teal', 'Moeilijke': 'h-yellow', 'Ritme': 'h-green', 'Geheugen': 'h-coral'
+  };
+
+  lines.forEach(line => {
+    // Bold headers (**text**)
+    line = line.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text)">$1</strong>');
+    // Numbered headers
+    const numMatch = line.match(/^(\d+)\.\s+\*?\*?(.+?)\*?\*?:/);
+    if (numMatch) {
+      const colors = ['h-teal','h-yellow','h-green','h-coral'];
+      const ci = parseInt(numMatch[1]) - 1;
+      html += `<h4 class="${colors[ci] || 'h-teal'}">${numMatch[1]}. ${numMatch[2].replace(/\*/g,'')}</h4>`;
+      const rest = line.replace(/^\d+\.\s+\*?\*?.+?\*?\*?:\s*/, '').trim();
+      if (rest) html += `<p>${rest}</p>`;
+    } else if (line.startsWith('-') || line.startsWith('•')) {
+      html += `<p style="padding-left:0.8rem;margin-top:0.3rem">→ ${line.replace(/^[-•]\s*/,'')}</p>`;
+    } else {
+      html += `<p>${line}</p>`;
+    }
+  });
+
+  // YouTube native speaker link voor dit specifieke woord
+  const ytQ = encodeURIComponent(`mongolian pronunciation "${word}" native speaker`);
+  const ytQ2 = encodeURIComponent(`mongolian ${word} how to pronounce`);
+  html += `
+    <h4 class="h-coral" style="margin-top:1.2rem">🎙️ Hoor het van een echte Mongool</h4>
+    <a class="yt-link" href="https://www.youtube.com/results?search_query=${ytQ}" target="_blank" rel="noopener">
+      <span class="yt-icon">▶️</span> Zoek uitspraak "${word}" op YouTube
+    </a>
+    <a class="yt-link" href="https://www.youtube.com/results?search_query=${ytQ2}" target="_blank" rel="noopener">
+      <span class="yt-icon">🔊</span> Hoe spreek je "${word}" uit?
+    </a>
+  `;
+
+  html += '</div>';
+  document.getElementById('coachBody').innerHTML = html;
+}
+
+function closeCoach(e) {
+  if (e.target === document.getElementById('coachOverlay')) closeCoachBtn();
+}
+function closeCoachBtn() {
+  document.getElementById('coachOverlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeCoachBtn(); });
+
+/* ── Patch buildPhrases to add coach button ── */
+const _origBuildPhrases = buildPhrases;
+buildPhrases = function() {
+  _origBuildPhrases();
+  document.querySelectorAll('.phrase-card').forEach((card, i) => {
+    const cat = activePhraseCat;
+    const phrases = phraseData[cat] || [];
+    const p = phrases[i];
+    if (!p) return;
+    if (card.querySelector('.coach-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'coach-btn';
+    btn.innerHTML = '🤖 Uitspraakcoach';
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      openCoach(p.mn, p.rom, p.nl);
+    });
+    card.appendChild(btn);
+  });
+};
+// Re-run to add buttons to initial phrases
+buildPhrases();
+
+/* ── Add coach button to alphabet cards ── */
+document.querySelectorAll('.alpha-card').forEach((card, i) => {
+  const l = alphabet[i];
+  const btn = document.createElement('button');
+  btn.className = 'coach-btn';
+  btn.style.marginTop = '0.4rem';
+  btn.innerHTML = '🤖 Uitleg';
+  btn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    openCoach(l.c, l.r, l.eg);
+  });
+  card.appendChild(btn);
+});
+
+/* ── Add coach button to vocab cards ── */
+document.querySelectorAll('.vocab-card').forEach((card, i) => {
+  const v = vocab[i];
+  if (!v) return;
+  const btn = document.createElement('button');
+  btn.className = 'coach-btn';
+  btn.style.display = 'none'; // show on hover
+  btn.innerHTML = '🤖';
+  btn.title = 'Uitspraakcoach';
+  card.style.position = 'relative';
+  card.addEventListener('mouseenter', () => btn.style.display = 'inline-flex');
+  card.addEventListener('mouseleave', () => btn.style.display = 'none');
+  btn.addEventListener('click', ev => {
+    ev.stopPropagation();
+    openCoach(v.mn, v.rom, v.nl);
+  });
+  card.appendChild(btn);
+});
+</script>
+</body>
+</html>
